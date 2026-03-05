@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 export function About() {
   return (
@@ -28,7 +29,7 @@ export function About() {
               OUR STORY
             </Button>
           </div>
-          
+
           <div className="mt-12 flex space-x-12">
             <div>
               <span className="block font-serif text-3xl font-bold text-navy-900">15+</span>
@@ -43,10 +44,12 @@ export function About() {
 
         <div className="order-1 lg:order-2 relative">
           <div className="aspect-[4/5] rounded-3xl overflow-hidden relative">
-            <img
+            <Image
               src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=1000&auto=format&fit=crop"
               alt="Master Burger Chef"
-              className="object-cover w-full h-full"
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
             />
             <div className="absolute bottom-8 right-8 bg-white/90 backdrop-blur-md rounded-full px-6 py-2 flex items-center space-x-2 shadow-lg">
               <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />

@@ -1,3 +1,5 @@
+"use client";
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { MenuItem } from '@/data/menuData';
 
@@ -49,8 +51,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const addItem = (item: MenuItem, quantity = 1, options?: CartItem['selectedOptions']) => {
     setItems(prev => {
       // Check if item with same options exists
-      const existingItemIndex = prev.findIndex(i => 
-        i.id === item.id && 
+      const existingItemIndex = prev.findIndex(i =>
+        i.id === item.id &&
         JSON.stringify(i.selectedOptions) === JSON.stringify(options)
       );
 
@@ -86,9 +88,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const cartTotal = items.reduce((total, item) => {
-    let itemPrice = item.price;
-    if (item.selectedOptions?.drink) itemPrice += item.selectedOptions.drink.price;
-    if (item.selectedOptions?.dessert) itemPrice += item.selectedOptions.dessert.price;
+    let itemPrice = Number(item.price);
+    if (item.selectedOptions?.drink) itemPrice += Number(item.selectedOptions.drink.price);
+    if (item.selectedOptions?.dessert) itemPrice += Number(item.selectedOptions.dessert.price);
     return total + (itemPrice * item.quantity);
   }, 0);
 

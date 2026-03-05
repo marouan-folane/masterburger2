@@ -1,7 +1,10 @@
+"use client";
+
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence } from "framer-motion";
 import { X, Check, Salad, Carrot, Leaf, Fish, Drumstick, Utensils, Wheat, Bean } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/context/CartContext";
 
 interface SaladBuilderProps {
   isOpen: boolean;
@@ -30,11 +33,14 @@ const saladIngredients = [
 
 export function SaladBuilder({ isOpen, onClose }: SaladBuilderProps) {
   const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
+  const [specialInstructions, setSpecialInstructions] = useState("");
+  const { addItem } = useCart();
 
   // Reset selection when closed
   useEffect(() => {
     if (!isOpen) {
       setSelectedIngredients([]);
+      setSpecialInstructions("");
     }
   }, [isOpen]);
 
@@ -74,7 +80,7 @@ export function SaladBuilder({ isOpen, onClose }: SaladBuilderProps) {
                   <Salad className="w-6 h-6" /> Home Salade
                 </h2>
               </div>
-              <button 
+              <button
                 onClick={onClose}
                 className="p-2 hover:bg-white rounded-full transition-colors"
               >
@@ -85,7 +91,7 @@ export function SaladBuilder({ isOpen, onClose }: SaladBuilderProps) {
             {/* Content */}
             <div className="flex-1 overflow-y-auto p-8">
               <p className="text-gray-500 text-sm mb-8">
-                Select your favorite ingredients to build your perfect salad bowl. 
+                Select your favorite ingredients to build your perfect salad bowl.
                 Base price includes up to 5 toppings.
               </p>
 
@@ -98,8 +104,8 @@ export function SaladBuilder({ isOpen, onClose }: SaladBuilderProps) {
                       onClick={() => toggleIngredient(item.name)}
                       className={`
                         relative p-4 rounded-xl text-left transition-all duration-200 border flex items-center gap-3
-                        ${isSelected 
-                          ? "bg-navy-900 text-white border-navy-900 shadow-lg scale-[1.02]" 
+                        ${isSelected
+                          ? "bg-navy-900 text-white border-navy-900 shadow-lg scale-[1.02]"
                           : "bg-white text-gray-600 border-gray-100 hover:border-gray-200 hover:bg-gray-50"
                         }
                       `}
@@ -124,6 +130,8 @@ export function SaladBuilder({ isOpen, onClose }: SaladBuilderProps) {
                   Special Instructions
                 </label>
                 <textarea
+                  value={specialInstructions}
+                  onChange={(e) => setSpecialInstructions(e.target.value)}
                   className="w-full p-4 rounded-xl border border-gray-200 focus:border-navy-900 focus:ring-0 text-sm text-navy-900 placeholder:text-gray-300 resize-none"
                   rows={3}
                   placeholder="Any allergies or special requests?"
@@ -141,9 +149,16 @@ export function SaladBuilder({ isOpen, onClose }: SaladBuilderProps) {
                   28 DH
                 </span>
               </div>
-              <Button 
+              <Button
                 onClick={() => {
-                  alert(`Added salad with ${selectedIngredients.join(", ")} to cart!`);
+                  addItem({
+                    id: `sal1-${Date.now()}`,
+                    title: "Home Salade Custom",
+                    price: 28,
+                    category: "SALADE",
+                    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=800&auto=format&fit=crop",
+                    description: selectedIngredients.join(", ")
+                  }, 1, { ingredients: selectedIngredients, instructions: specialInstructions });
                   onClose();
                 }}
                 className="w-full bg-navy-900 text-white rounded-full py-6 text-xs tracking-widest font-bold hover:bg-navy-800"

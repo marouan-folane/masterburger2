@@ -7,6 +7,8 @@ import { MenuItemCard } from "@/components/Menu/MenuItemCard";
 import { SaladBuilder } from "@/components/Menu/SaladBuilder";
 import { OrderWizard } from "@/components/Menu/OrderWizard";
 import { menuData, Category, MenuItem } from "@/data/menuData";
+import { api } from "@/lib/api";
+import { Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useNavigate } from "react-router-dom";
 
@@ -15,16 +17,31 @@ export default function MenuPage() {
   const [isSaladBuilderOpen, setIsSaladBuilderOpen] = useState(false);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
+  const [products, setProducts] = useState<MenuItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   // Scroll to top on mount
   useEffect(() => {
     window.scrollTo(0, 0);
+    loadProducts();
   }, []);
 
-  const filteredItems = activeCategory === 'ALL' 
-    ? menuData 
-    : menuData.filter(item => item.category === activeCategory);
+  const loadProducts = async () => {
+    try {
+      setLoading(true);
+      const data = await api.getProducts();
+      setProducts(data);
+    } catch (err) {
+      console.error("Failed to load products:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredItems = activeCategory === 'ALL'
+    ? products
+    : products.filter(item => item.category === activeCategory);
 
   const handleOrder = (item: MenuItem) => {
     if (item.category === 'SALADE') {
@@ -64,51 +81,53 @@ export default function MenuPage() {
           </div>
 
           {/* Filters */}
-          <MenuFilters 
-            activeCategory={activeCategory} 
-            onCategoryChange={setActiveCategory} 
+          <MenuFilters
+            activeCategory={activeCategory}
+            onCategoryChange={setActiveCategory}
           />
 
           {/* Grid */}
-          <motion.div 
-            layout
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
-          >
-            <AnimatePresence mode="popLayout">
-              {filteredItems.map((item) => (
-                <motion.div
-                  layout
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.2 }}
-                  key={item.id}
-                  onClick={() => handleCardClick(item)}
-                  className="cursor-pointer"
-                >
-                  <MenuItemCard 
-                    item={item} 
-                    onOrder={(i) => {
-                      // Stop propagation so clicking the button doesn't navigate to details
-                      // We need to modify MenuItemCard to handle propagation or just pass a wrapper
-                      // But for now, let's just handle it here if possible. 
-                      // Actually MenuItemCard calls onOrder. We can just stop propagation in MenuItemCard if we had access to event.
-                      // Let's assume onOrder is triggered by button click.
-                      handleOrder(i);
-                    }} 
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-
-          {/* Empty State */}
-          {filteredItems.length === 0 && (
-            <div className="text-center py-20">
-              <p className="text-gray-400 font-serif text-xl italic">
-                No items found in this category.
-              </p>
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-20 text-center">
+              <Loader2 className="w-10 h-10 text-navy-900 animate-spin mb-4" />
+              <p className="text-gray-500 font-serif italic text-lg">Preparing our menu for you...</p>
             </div>
+          ) : (
+            <>
+              <motion.div
+                layout
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
+              >
+                <AnimatePresence mode="popLayout">
+                  {filteredItems.map((item) => (
+                    <motion.div
+                      layout
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      transition={{ duration: 0.2 }}
+                      key={item.id}
+                      onClick={() => handleCardClick(item)}
+                      className="cursor-pointer"
+                    >
+                      <MenuItemCard
+                        item={item}
+                        onOrder={(i) => handleOrder(i)}
+                      />
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+
+              {/* Empty State */}
+              {filteredItems.length === 0 && (
+                <div className="text-center py-20">
+                  <p className="text-gray-400 font-serif text-xl italic">
+                    No items found in this category.
+                  </p>
+                </div>
+              )}
+            </>
           )}
         </div>
       </main>
@@ -116,9 +135,9 @@ export default function MenuPage() {
       <Footer />
 
       {/* Modals */}
-      <SaladBuilder 
-        isOpen={isSaladBuilderOpen} 
-        onClose={() => setIsSaladBuilderOpen(false)} 
+      <SaladBuilder
+        isOpen={isSaladBuilderOpen}
+        onClose={() => setIsSaladBuilderOpen(false)}
       />
 
       <OrderWizard
