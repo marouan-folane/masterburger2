@@ -16,7 +16,7 @@ app.use(express.json());
 // Get all products
 app.get('/api/products', async (req, res) => {
     try {
-        const [rows] = await db.query('SELECT * FROM products ORDER BY created_at DESC');
+        const [rows] = await db.query('SELECT *, image_url as image FROM products ORDER BY created_at DESC');
         res.json(rows);
     } catch (err) {
         console.error(err);
@@ -39,7 +39,7 @@ app.get('/api/categories', async (req, res) => {
 app.get('/api/products/category/:categoryName', async (req, res) => {
     try {
         const { categoryName } = req.params;
-        const [rows] = await db.query('SELECT * FROM products WHERE category_name = ?', [categoryName]);
+        const [rows] = await db.query('SELECT *, image_url as image FROM products WHERE category_name = ?', [categoryName]);
         res.json(rows);
     } catch (err) {
         console.error(err);
@@ -50,7 +50,7 @@ app.get('/api/products/category/:categoryName', async (req, res) => {
 // Get featured products (new or popular)
 app.get('/api/products/featured', async (req, res) => {
     try {
-        const [rows] = await db.query('SELECT * FROM products WHERE is_new = 1 OR is_popular = 1');
+        const [rows] = await db.query('SELECT *, image_url as image FROM products WHERE is_new = 1 OR is_popular = 1');
         res.json(rows);
     } catch (err) {
         console.error(err);

@@ -4,7 +4,7 @@ import { Search, Plus, Edit, Trash2, MoreHorizontal, Loader2 } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { MenuItem } from "@/data/menuData";
-import { ProductModal } from "./ProductModal";
+import { ProductModal } from "@/components/admin/ProductModal";
 
 export default function AdminProducts() {
   const [products, setProducts] = useState<MenuItem[]>([]);

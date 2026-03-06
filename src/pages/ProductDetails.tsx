@@ -1,4 +1,6 @@
-import { useParams, useNavigate } from "react-router-dom";
+export const dynamic = "force-dynamic";
+import { useRouter } from "next/router";
+
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft, Star, Clock, Flame, Share2, Heart, Search, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,8 +13,9 @@ import { SaladBuilder } from "@/components/Menu/SaladBuilder";
 import { motion, useScroll, useTransform, useSpring, useMotionValue, useMotionTemplate } from "motion/react";
 
 export default function ProductDetailsPage() {
-  const { id } = useParams();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const { id } = router.query;
+  
   const item = menuData.find((i) => i.id === id);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [isSaladBuilderOpen, setIsSaladBuilderOpen] = useState(false);
@@ -45,7 +48,7 @@ export default function ProductDetailsPage() {
       <div className="min-h-screen flex items-center justify-center bg-cream-50">
         <div className="text-center">
           <h2 className="font-serif text-3xl text-navy-900 mb-4">Item Not Found</h2>
-          <Button onClick={() => navigate('/menu')} variant="outline">Back to Menu</Button>
+          <Button onClick={() => router.push('/menu')} variant="outline">Back to Menu</Button>
         </div>
       </div>
     );
@@ -78,7 +81,7 @@ export default function ProductDetailsPage() {
           <motion.button 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            onClick={() => navigate('/menu')}
+            onClick={() => router.push('/menu')}
             className="flex items-center text-xs font-bold tracking-widest text-gray-400 hover:text-navy-900 mb-8 transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" /> BACK TO MENU

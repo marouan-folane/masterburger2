@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+import { useRouter } from "next/router";
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navbar } from "@/components/Navbar";
@@ -10,16 +12,17 @@ import { menuData, Category, MenuItem } from "@/data/menuData";
 import { api } from "@/lib/api";
 import { Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { useNavigate } from "react-router-dom";
+
 
 export default function MenuPage() {
+  const router = useRouter();
   const [activeCategory, setActiveCategory] = useState<Category | 'ALL'>('ALL');
   const [isSaladBuilderOpen, setIsSaladBuilderOpen] = useState(false);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [products, setProducts] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  
 
   // Scroll to top on mount
   useEffect(() => {
@@ -53,7 +56,7 @@ export default function MenuPage() {
   };
 
   const handleCardClick = (item: MenuItem) => {
-    navigate(`/menu/${item.id}`);
+    router.push(`/menu/${item.id}`);
   };
 
   return (
